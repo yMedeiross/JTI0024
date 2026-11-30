@@ -1,0 +1,39 @@
+# Segredos (LGPD e tokens)
+.env
+*.env
+!.env.example
+
+# Ambiente Python
+.venv/
+__pycache__/
+*.pyc
+
+# Dados: só a referência é versionada (sem nome de pessoa)
+dados/bronze/*
+dados/prata/*
+dados/ouro/*
+!dados/*/.gitkeep
+*.db
+*.db-journal
+*.db-wal
+*.duckdb
+*.duckdb.wal
+*.xlsb
+
+# Saídas geradas com dados embutidos
+frontend/dados.js
+_ParaEnvio/
+# Cópias dos dados por versão entregue (scripts/versoes)
+dados/_versoes/
+
+# Pessoas e PDVs citados por nome
+_Analises/
+_uteis/
+
+# Claude Code: settings.json é versionado, o local não
+.claude/settings.local.json
+
+# Grafo e caches
+graphify-out/
+.cache/
+node_modules/
