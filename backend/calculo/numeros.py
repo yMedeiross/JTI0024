@@ -64,7 +64,7 @@ assert sum(c[3] for c in cidades) == realizadas
 
 # --- Perfil dos PDVs: visitas (dias com abordagem aceita), segmentação do Roteiro BR (atributo_1: atacar, impulsionar,
 # defender, não foco) e tipo de PDV (hierarquia_3: loja de conveniência, tabacaria, banca de jornal, bomboniere...) ---
-pdv = todos(f"SELECT b.ct, COUNT(DISTINCT CASE WHEN {AB.replace('abordou', 'b.abordou')} THEN b.data END), MAX(p.atributo_1), MAX(p.hierarquia_3), MAX(b.cidade) FROM base b LEFT JOIN rb.pdvs p ON p.ct = b.ct GROUP BY b.ct")
+pdv = todos(f"SELECT b.ct, COUNT(DISTINCT CASE WHEN {AB.replace('abordou', 'b.abordou')} THEN b.data END), MAX(p.atributo_1), MAX(p.hierarquia_3), MAX(b.cidade), SUM(b.{CP}) FROM base b LEFT JOIN rb.pdvs p ON p.ct = b.ct GROUP BY b.ct")
 assert len(pdv) == lojas and all(p[1] >= 1 for p in pdv), "PDV sem visita com abordagem aceita"
 assert todos("SELECT COUNT(*) FROM (SELECT ct FROM rb.pdvs GROUP BY ct HAVING COUNT(*) > 1)")[0][0] == 0, "PDV repetido no cadastro do Roteiro BR"
 faixa_vis = lambda v: "1" if v == 1 else "2a4" if v <= 4 else "5+"
@@ -79,14 +79,23 @@ perfil = {
     "segmentacao": seg,
     "tipo": [{"nome": k, "n": v} for k, v in sorted(tipos.items(), key=lambda x: -x[1])],
 }
+# Abordagens concluídas pela segmentação e pelo tipo do PDV em que aconteceram
+ab_seg, ab_tipo = {k: 0 for k in seg}, {k: 0 for k in tipos}
+for p in pdv:
+    ab_seg[acao(p[2])] += p[5]
+    ab_tipo[p[3] or "SEM TIPO"] += p[5]
+assert sum(ab_seg.values()) == sum(ab_tipo.values()) == concluidas, "abordagens por segmentação/tipo != concluídas"
+perfil["abordagens"] = {"segmentacao": ab_seg, "tipo": [{"nome": t["nome"], "n": ab_tipo[t["nome"]]} for t in sorted(perfil["tipo"], key=lambda t: -ab_tipo[t["nome"]])]}
 assert sum(seg.values()) == lojas, "PDV fora de atacar, impulsionar, defender e não foco"
 assert sum(tipos.values()) == lojas and tipos.get("SEM TIPO", 0) <= 2
 assert sum(perfil["visitas"]["faixas"].values()) == lojas
 assert todos("SELECT COUNT(*) FROM (SELECT ct FROM base GROUP BY ct HAVING COUNT(DISTINCT cidade) > 1)")[0][0] == 0, "PDV em mais de uma cidade"
 por_cidade = {}  # somas por cidade: o popup do mapa junta as cidades de cada polo
-for _, vis, seg, tipo, cid in pdv:
-    d = por_cidade.setdefault(cid, {"pdvs": 0, "visitas": 0, "segmentacao": {}, "tipo": {}})
+for _, vis, seg, tipo, cid, conc in pdv:
+    d = por_cidade.setdefault(cid, {"pdvs": 0, "visitas": 0, "segmentacao": {}, "tipo": {}, "ab_segmentacao": {}, "ab_tipo": {}})
     d["pdvs"] += 1
+    d["ab_segmentacao"][acao(seg)] = d["ab_segmentacao"].get(acao(seg), 0) + conc
+    d["ab_tipo"][tipo or "SEM TIPO"] = d["ab_tipo"].get(tipo or "SEM TIPO", 0) + conc
     d["visitas"] += vis
     d["segmentacao"][acao(seg)] = d["segmentacao"].get(acao(seg), 0) + 1
     d["tipo"][tipo or "SEM TIPO"] = d["tipo"].get(tipo or "SEM TIPO", 0) + 1

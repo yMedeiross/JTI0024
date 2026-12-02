@@ -102,3 +102,5 @@ Princípio: cada slide sustenta um trecho da fala; o gráfico mostra impacto (an
 | 02/12/2026 | V0.12.2: card de Abordagens concluídas com 3 linhas (concluídas, terceiro, não permitiu); ajuste de proporção na tabela de share e nas fotos do ranking |
 | 02/12/2026 | V0.13.0: custo por abordagem e por conversão entram como big numbers no slide de sell out; slide de custo próprio descartado |
 | 02/12/2026 | V0.13.1: big numbers de custo sem a legenda da conta |
+| 02/12/2026 | V0.14.0: abordagens por segmentação e tipo na cobertura (card e popups); pictograma "antes" em verde claro; vendas por fabricante renomeadas para "sem e com o 1.2.1", com divisores |
+| 02/12/2026 | V1.0.0: V0.14.0 aprovada e fechada como versão da apresentação |

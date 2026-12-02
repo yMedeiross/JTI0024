@@ -5,7 +5,7 @@
 (function () {
   const D = window.DADOS;
   const { fmt, N } = PecasSlide;
-  const VERSAO = 'V0.13.1';
+  const VERSAO = 'V1.0.0';
   const en = () => (document.documentElement.lang || '').startsWith('en');
   const L = (pt, ingles) => (en() ? ingles : pt);
   const mil = (n) => fmt(n / 1000, 1) + L(' mil', ' thousand');
@@ -202,12 +202,16 @@
       const pinos = D.mapa.polos.map((p, i) => {
         const nome = p.metropolitana ? L('Região metropolitana de Porto Alegre', 'Porto Alegre metropolitan area') : p.cidades.join(', ');
         return `<div class="pdv-pin${p.y > 55 ? ' baixo' : p.y > 20 ? ' meio' : ''}${pinoFixo === i ? ' fixo' : ''}" data-pino="${i}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%" tabindex="0" role="button" aria-pressed="${pinoFixo === i}" aria-label="${nome}"><img src="${src('PDV-ICONE')}" alt="">
-          <div class="pdv-pop" role="tooltip"><h5>${nome}</h5>
+          <div class="pdv-pop" role="tooltip"><h5>${nome}</h5><div class="cols"><div>
             <div class="it"><b class="n">${fmt(p.cidades.length)}</b><div class="t"><span class="r">${L('Cidades', 'Cities')}</span><small>${p.cidades.join(', ')}</small></div></div>
             <div class="it"><b class="n">${fmt(p.pdvs)}</b><div class="t"><span class="r">${L('PDVs', 'POS')}</span></div></div>
             <div class="it"><span class="cab">${L('Top 3 tipo de PDV', 'Top 3 POS types')}</span>${p.tipo.map((t) => par(fmt(t.n), nomeTipo(t))).join('')}</div>
             <div class="it"><span class="cab">${L('Segmentação', 'Segmentation')}</span><div class="g2">${SEG.filter(([k]) => p.segmentacao[k]).map(([k, rot]) => par(fmt(p.segmentacao[k]), rot)).join('')}</div></div>
-            <div class="it"><b class="n">${fmt(p.visitas_media, 1)}</b><div class="t"><span class="r">${L('Frequência média', 'Average frequency')}</span><small>${L('visitas por PDV', 'visits per POS')}</small></div></div></div></div>`;
+            <div class="it"><b class="n">${fmt(p.visitas_media, 1)}</b><div class="t"><span class="r">${L('Frequência média', 'Average frequency')}</span><small>${L('visitas por PDV', 'visits per POS')}</small></div></div>
+            </div><div>
+            <div class="it"><b class="n">${fmt(p.ab_total)}</b><div class="t"><span class="r">${L('Abordagens concluídas', 'Completed approaches')}</span></div></div>
+            <div class="it"><span class="cab">${L('Abordagens por segmentação', 'Approaches by segmentation')}</span>${SEG.filter(([k]) => p.ab_segmentacao[k]).map(([k, rot]) => par(fmt(p.ab_segmentacao[k]), rot)).join('')}</div>
+            <div class="it"><span class="cab">${L('Abordagens por tipo (top 3)', 'Approaches by type (top 3)')}</span>${p.ab_tipo.map((t) => par(fmt(t.n), nomeTipo(t))).join('')}</div></div></div></div></div>`;
       }).join('');
       const mapa = `<div class="jm-card jm-gcol ent" style="--d:.5">${faixa(L('Nossas Praças no RS', 'Our markets in RS'))}
         <div class="jm-mapa"><div class="jm-mapa-in" style="aspect-ratio:${D.mapa.proporcao}"><img class="mapa-base" src="${src('MAPA')}" alt="${L('Mapa do Rio Grande do Sul com os municípios atendidos em verde', 'Map of Rio Grande do Sul with the municipalities covered in green')}">${pinos}</div></div>
@@ -226,10 +230,19 @@
             [L('Atacar', 'Attack'), pf.segmentacao.ATACAR], [L('Impulsionar', 'Boost'), pf.segmentacao.IMPULSIONAR], [L('Defender', 'Defend'), pf.segmentacao.DEFENDER], [L('Não foco', 'No focus'), pf.segmentacao['NAO FOCO']]])}</div>
           <div class="jm-pf"><h4>${L('Tipo', 'Type')}<small>${L('de PDV', 'of POS')}</small></h4>${linhasPf([...maiores.map((t) => [nomeTipo(t), t.n]), [L('Outros', 'Others'), nOutros]])}</div>
         </div></div>`;
+      // Abordagens concluídas pela segmentação e pelo tipo do PDV (base: abordagens concluídas)
+      // barra 100% empilhada com legenda (verde mais forte = maior fatia)
+      const ab = pf.abordagens, TONS = ['var(--c-focus)', 'var(--c-accent)', '#8ee2a8', '#c9c9c9'];
+      const pilha = (tit, itens) => `<div class="jm-ab"><h4>${tit}</h4><div class="bar">${itens.map(([, n], i) => `<i style="flex:${n};background:${TONS[i]}"></i>`).join('')}</div>
+        <div class="leg">${itens.map(([rot, n], i) => `<span><i style="background:${TONS[i]}"></i>${rot} <b>${fmt(n)}</b> <small>${pc((100 * n) / F.concluidas, 0)}</small></span>`).join('')}</div></div>`;
+      const abSeg = SEG.filter(([k]) => ab.segmentacao[k]).map(([k, rot]) => [rot, ab.segmentacao[k]]).sort((a, b) => b[1] - a[1]);
+      const abTipo = [...ab.tipo.slice(0, 3).map((t) => [nomeTipo(t), t.n]), [L('Outros', 'Others'), ab.tipo.slice(3).reduce((s, t) => s + t.n, 0)]];
+      const abord = `<div class="jm-card jm-gcol jm-abc ent" style="--d:.58">${faixa(L(`Abordagens concluídas por PDV · ${fmt(F.concluidas)}`, `Completed approaches by POS · ${fmt(F.concluidas)}`))}
+        <div class="jm-abs">${pilha(L('Segmentação', 'Segmentation'), abSeg)}${pilha(L('Tipo de PDV', 'POS type'), abTipo)}</div></div>`;
       return slide('onde', L('Cobertura', 'Coverage'),
         L(`Presença em ${O.cidades.length} cidades do RS, com previsão de ${O.hc_plano} Embaixadores`, `Presence in ${O.cidades.length} RS cities, with ${O.hc_plano} Ambassadors planned`),
         L(`Atualmente, a operação conta com média de ${hoje} Embaixadores por dia e já atendeu ${fmt(O.lojas)} PDVs`, `The operation currently averages ${hoje} Ambassadors per day and has covered ${fmt(O.lojas)} POS`),
-        `<div class="jm-geral"><div class="jm-gg cob">${mapa}<div class="jm-cob"><div class="jm-bns">${bigs}</div>${perfil}${cidades}</div></div></div>
+        `<div class="jm-geral"><div class="jm-gg cob"><div class="jm-cob esq">${mapa}${abord}</div><div class="jm-cob"><div class="jm-bns">${bigs}</div>${perfil}${cidades}</div></div></div>
         ${nota(L(`* Inclui ${fora.lojas} PDVs em ${fora.nome} (${fora.uf}), atendidos em 16 e 17/10. Embaixadores por dia = profissionais com abordagem registrada na data. Visitas = dias com abordagem aceita no PDV. Segmentação e tipo: cadastro do Roteiro BR. Outros = ${outros.map((t) => `${nomeTipo(t).toLowerCase()} (${t.n})`).join(', ')}.`, `* Includes ${fora.lojas} POS in ${fora.nome} (${fora.uf}), covered on Oct 16 and 17. Ambassadors per day = people with an approach recorded on the day. Visits = days with an accepted approach at the POS. Segmentation and type: Roteiro BR register. Others = ${outros.map((t) => `${nomeTipo(t).toLowerCase()} (${t.n})`).join(', ')}.`))}`,
         `RS - ${PERIODO()}`);
     },
@@ -255,7 +268,7 @@
         ])}</div></div>`;
       const dez = `<div class="jm-card jm-gcol ent" style="--d:.4">${faixa(L('A cada 10 consumidores abordados', 'For every 10 consumers approached'))}
         <div class="jm-dez">
-          <div><h4>${L('Antes da abordagem', 'Before the approach')}</h4>${pessoas((i) => (i < ini ? 'era' : ''))}<p><b>${ini}</b> ${L('escolhiam JTI', 'were choosing JTI')} · ${pc(S.ini)} ${L('de share da base', 'base share')}</p></div>
+          <div><h4>${L('Antes da abordagem', 'Before the approach')}</h4>${pessoas((i) => (i < ini ? 'claro' : ''))}<p><b>${ini}</b> ${L('escolhiam JTI', 'were choosing JTI')} · ${pc(S.ini)} ${L('de share da base', 'base share')}</p></div>
           <div><h4>${L('Após a abordagem', 'After the approach')}</h4>${pessoas((i) => (i < ini ? 'claro' : i < fin ? 'on' : ''))}<p><b>${fin}</b> ${L('escolheram JTI', 'chose JTI')} · ${pc(S.fin)} ${L('de share da base', 'base share')}</p>
             <p class="jm-chaves"><span><i class="claro"></i>${ini} ${L('já pediam JTI', 'already asked for JTI')}</span><span><i class="on"></i>${fin - ini} ${L('converteram', 'converted')}</span></p></div>
         </div></div>`;
@@ -288,7 +301,7 @@
         </div><p class="jm-gleg"><small>${L(`${fmt(V.milh_registrado, 1)} milheiros registrados nas abordagens concluídas · 1 ícone ≈ ${fmt(un, 1)} milheiros`, `${fmt(V.milh_registrado, 1)} thousand sticks recorded in completed approaches · 1 icon ≈ ${fmt(un, 1)} thousand sticks`)}</small></p></div>`;
       // Vendas por fabricante em milheiros: sem Embaixador (cinza) × com Embaixador (verde na JTI; cor do fabricante nos demais)
       const pfab = V.por_fabricante, chaves = ['JTI', 'PMI', 'BAT', 'ILEGAL'], maxV = Math.max(...chaves.map((k) => Math.max(pfab[k].sem_milh, pfab[k].com_milh)));
-      const graf = `<div class="jm-card jm-gcol ent" style="--d:.6">${faixa(L('Vendas por fabricante: sem × com Embaixador', 'Sales by manufacturer: without × with Ambassador'))}
+      const graf = `<div class="jm-card jm-gcol ent" style="--d:.6">${faixa(L('Vendas realizadas sem e com o 1.2.1', 'Sales made without and with 1.2.1'))}
         <div class="jm-grupos g4">${chaves.map((k, i) => {
           const f = pfab[k];
           return `<div class="jm-grupo"><span class="dl ${f.delta_pct > 0 ? 'pos' : 'neg'}">${f.delta_pct > 0 ? '▲' : '▼'} ${fmt(Math.abs(f.delta_pct))}%</span><div class="jm-par">
@@ -296,7 +309,7 @@
           ${coluna(L('Com', 'With'), [[f.com_milh, k === 'JTI' ? '--c-accent' : `--fab-${k.toLowerCase()}`]], maxV, 2 * i + 1, `<b>${fmt(f.com_milh, 1)}</b>`)}
           </div>${logo(k, k === 'ILEGAL' ? L('Ilegal', 'Illicit') : k)}</div>`;
         }).join('')}</div>
-        <p class="jm-gleg"><small>${L('Em milheiros. Sem = sem Embaixador (cinza); Com = com Embaixador. Variação: com em relação a sem.', 'In thousand sticks. Without = no Ambassador (grey); With = with Ambassador. Change: with versus without.')}</small></p></div>`;
+        <p class="jm-gleg"><small>${L('Em milheiros, por fabricante. Sem = vendas sem o 1.2.1 (cinza); Com = vendas com o 1.2.1. Variação: com em relação a sem.', 'In thousand sticks, by manufacturer. Without = sales without 1.2.1 (grey); With = sales with 1.2.1. Change: with versus without.')}</small></p></div>`;
       return slide('vendas', L('Sell out impactado pelo projeto', 'Sell-out impacted by the project'),
         L(`+${pc(V.adic_pct, 0)} de volume adicional em milheiros`, `+${pc(V.adic_pct, 0)} additional volume in thousand sticks`),
         L(`Com o projeto, a JTI alcançou ${pc(V.pct_total)} das vendas registradas nas abordagens durante a ação`, `With the project, JTI reached ${pc(V.pct_total)} of the sales recorded in the approaches during the activation`),

@@ -62,6 +62,8 @@ Camadas, formatos e tabelas do ouro: [dados/README.md](dados/README.md). Número
 | V0.12.2 | 02/12/2026 | ajustes finais | card de Abordagens concluídas (slide 2) com consumo de terceiro e não permitiu a abordagem; tabela de share e fotos do ranking de SKUs sem sobreposição |
 | V0.13.0 | 02/12/2026 | custo no sell out | slide 6 (Sell out impactado) ganha os big numbers Custo por abordagem (US$ 6,21) e Custo por conversão (US$ 13,98); o slide de custo próprio fica de fora |
 | V0.13.1 | 02/12/2026 | custo no sell out | big numbers de custo sem a linha da conta (US$ ÷ abordagens ou conversões) |
+| V0.14.0 | 02/12/2026 | abordagens na cobertura | card de abordagens concluídas por segmentação e tipo abaixo do mapa e nos popups por região (popup em 2 colunas); "antes" do pictograma em verde claro; "Vendas realizadas sem e com o 1.2.1" com divisor entre fabricantes |
+| V1.0.0 | 02/12/2026 | versão da apresentação | V0.14.0 aprovada e fechada como V1 (HTML e PPT em PT/EN) |
 
 ## Estrutura
 

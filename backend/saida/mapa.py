@@ -101,6 +101,9 @@ for p in polos:
         "pdvs": pdvs, "visitas_media": round(sum(c["perfil"]["visitas"] for c in cs) / pdvs, 1),
         "tipo": [{"nome": k, "n": v} for k, v in tipos[:3]], "tipo_outros": sum(v for _, v in tipos[3:]),
         "segmentacao": soma("segmentacao"),
+        "ab_segmentacao": soma("ab_segmentacao"),
+        "ab_tipo": [{"nome": k, "n": v} for k, v in sorted(soma("ab_tipo").items(), key=lambda t: -t[1])[:3]],
+        "ab_total": sum(soma("ab_segmentacao").values()),
     })
 assert sum(p["pdvs"] for p in saida_polos) == D["onde"]["lojas"] - sum(f["lojas"] for f in D["onde"]["fora_rs"]), "PDVs dos polos != PDVs do RS"
 (RAIZ / "dados" / "ouro" / "mapa.json").write_text(json.dumps({"proporcao": round(larg / alt, 4), "icone": round(ih / iw, 4), "polos": saida_polos}, ensure_ascii=False, indent=1), encoding="utf-8")
