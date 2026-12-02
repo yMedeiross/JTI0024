@@ -1,0 +1,79 @@
+/* Modo Apresentação: slides 16:9 sobre o dashboard. Tela fixa de 1920x1080 escalada à janela (apresentacao.js).
+   Só tokens do tema (nenhuma cor literal); a aparência vem do tokens.css do tema em uso.
+   Animações de entrada usam os padrões de dashboards/animacoes (entrada-sequencia, barra-cresce). */
+#apres, .ap-palco { color: var(--c-ui100); font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+#apres { position: fixed; inset: 0; z-index: 3000; overflow: hidden; background: var(--c-bg); }
+#apres[hidden] { display: none; }
+
+/* Fundo vivo (animacoes/fundo-vivo) */
+.ap-fundo, .ap-fundo i { position: absolute; inset: 0; pointer-events: none; }
+.ap-fundo::after { content: ""; position: absolute; inset: -12%;
+  background: radial-gradient(60% 55% at 90% 105%, color-mix(in srgb, var(--c-accent) 38%, transparent) 0%, color-mix(in srgb, var(--c-accent) 14%, transparent) 45%, transparent 72%); }
+.ap-fundo i { left: -50%; right: -50%; opacity: .06; background-image: linear-gradient(-60deg, var(--c-ui100) 50%, transparent 50%); }
+@keyframes anim-respira { from { opacity: .55; transform: scale(1); } to { opacity: 1; transform: scale(1.08); } }
+@keyframes ap-faixa { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+
+/* Palco: 1920x1080 centralizado e escalado por transform */
+.ap-tela { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
+.ap-cab { position: absolute; left: 96px; right: 96px; top: 40px; height: 60px; z-index: 5; display: flex; align-items: center; justify-content: space-between; }
+.ap-cab img { height: 44px; width: auto; }
+.ap-rod { position: absolute; left: 96px; right: 96px; bottom: 36px; z-index: 5; display: flex; justify-content: space-between; font-size: 18px; color: var(--c-ui60); }
+
+/* Slide: só o ativo (.on) aparece; trocar tira e repõe a classe, então as entradas tocam de novo */
+.sl { position: absolute; inset: 0; padding: 150px 96px 110px; display: none; flex-direction: column; }
+.sl.on { display: flex; }
+.sl-rot { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c-accent); }
+.sl-tit { margin: 10px 0 44px; font-size: 60px; font-weight: 700; line-height: 1.08; letter-spacing: -.015em; max-width: 1500px; }
+.sl-sub { margin: -34px 0 30px; font-size: 30px; color: var(--c-ui60); }
+.sl-nota { font-size: 20px; color: var(--c-ui60); }
+
+/* Cards e números */
+.card { position: relative; isolation: isolate; overflow: hidden; background: color-mix(in srgb, var(--c-ui0) 6%, var(--c-bg));
+  border: 1px solid var(--c-ui25); border-radius: var(--radius-l); }
+.kpi { padding: 30px 34px; }
+.kpi::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--c-accent); }
+.kpi b { display: block; font-size: 84px; font-weight: 700; line-height: 1.05; letter-spacing: -.015em; }
+.kpi span { display: block; margin-top: 10px; font-size: 20px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c-ui60); }
+.kpi small { display: block; margin-top: 8px; font-size: 20px; color: var(--c-ui75); }
+.grade2, .grade3, .grade4 { display: grid; gap: 28px; }
+.grade2 { grid-template-columns: repeat(2, 1fr); }
+.grade3 { grid-template-columns: repeat(3, 1fr); }
+.grade4 { grid-template-columns: repeat(4, 1fr); }
+.verde { color: var(--c-success50); }
+.verm { color: var(--c-accent); }
+.neg { color: var(--c-danger50); }
+
+/* Barra de ranking e antes x depois (animacoes/barra-cresce) */
+.ap-barra { position: relative; height: 30px; border-radius: var(--radius-full); background: var(--c-ui25); overflow: hidden; }
+.ap-barra > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-full); background: var(--c-accent); }
+.ap-barra.cinza > i { background: var(--c-ui50); }
+@keyframes anim-cresce { from { width: 0; } }
+
+/* Entrada em sequência (animacoes/entrada-sequencia) */
+@keyframes anim-ent { from { opacity: 0; transform: translateY(28px); } }
+
+/* Navegação */
+.ap-lado { position: absolute; top: 0; bottom: 0; width: 15%; z-index: 6; border: 0; padding: 0; background: transparent; cursor: pointer; outline: none; }
+.ap-lado.ant { left: 0; }
+.ap-lado.prox { right: 0; }
+.ap-nav { position: absolute; left: 0; right: 0; bottom: 8px; z-index: 7; display: flex; justify-content: center; }
+.ap-pontos { display: flex; gap: 10px; }
+.ap-pontos button { width: 12px; height: 12px; padding: 0; border: 0; border-radius: var(--radius-full); background: var(--c-ui25); cursor: pointer; }
+.ap-pontos button[aria-current="true"] { background: var(--c-accent); }
+.ap-fechar { position: absolute; top: 14px; right: 18px; z-index: 8; width: 44px; height: 44px; border: 1px solid var(--c-ui25); border-radius: var(--radius-full);
+  background: transparent; color: var(--c-ui100); font-size: 24px; cursor: pointer; }
+.ap-pontos button:focus-visible, .ap-fechar:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
+
+/* Palco da exportação em PPT (exportar-pptx.js): fora da tela, um quadro por slide, sem escala e sem a classe .on */
+.ap-palco { position: fixed; left: -4000px; top: 0; width: 1920px; pointer-events: none; }
+.ap-palco .ap-tela { position: relative; left: 0; top: 0; transform: none; background: var(--c-bg); }
+.ap-palco .sl { display: flex; }
+
+/* Animações só sem preferência de movimento reduzido; com ela, tudo já aparece parado no estado final */
+@media (prefers-reduced-motion: no-preference) {
+  .ap-fundo::after { animation: anim-respira 9s ease-in-out infinite alternate; }
+  .ap-fundo i { animation: ap-faixa 14s ease-in-out infinite alternate; }
+  .ap-fundo i + i { animation-direction: alternate-reverse; animation-duration: 18s; }
+  .sl.on .ap-barra > i { animation: anim-cresce 1.8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * 1s); }
+  .sl.on .ent { animation: anim-ent .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * 1s); }
+}
